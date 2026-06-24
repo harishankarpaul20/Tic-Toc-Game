@@ -1,0 +1,1587 @@
+
+#include <iostream>
+#include <vector>
+#include <string>
+#include <fstream>
+#include <iomanip>
+#include <ctime>
+#include <cstdlib>
+#include <conio.h>
+#include <windows.h>
+
+using namespace std;
+
+// ============================================================
+// ENUMS
+// ============================================================
+
+enum Difficulty
+{
+    EASY = 1,
+    MEDIUM,
+    HARD
+};
+
+enum Direction
+{
+    STOP = 0,
+    LEFT,
+    RIGHT,
+    UP,
+    DOWN
+};
+
+// ============================================================
+// STRUCTURES
+// ============================================================
+
+struct MatchRecord
+{
+    string gameName;
+    string result;
+};
+
+struct Statistics
+{
+    int ticTacToeGames;
+    int ticTacToeWins;
+    int ticTacToeDraws;
+
+    int snakeGames;
+    int highestSnakeScore;
+    int totalFoodCollected;
+
+    int replayCount;
+
+    Statistics()
+    {
+        ticTacToeGames = 0;
+        ticTacToeWins = 0;
+        ticTacToeDraws = 0;
+
+        snakeGames = 0;
+        highestSnakeScore = 0;
+        totalFoodCollected = 0;
+
+        replayCount = 0;
+    }
+};
+
+// ============================================================
+// GLOBAL VARIABLES
+// ============================================================
+
+Statistics statsData;
+
+vector<MatchRecord> historyList;
+
+// ============================================================
+// FUNCTION PROTOTYPES
+// ============================================================
+
+void loadingAnimation();
+void welcomeScreen();
+void showDateTime();
+void saveStatistics();
+void loadStatistics();
+void displayStatistics();
+void resetStatistics();
+void instructions();
+void credits();
+
+void addHistory(string game, string result);
+
+// Tic Tac Toe
+void playTicTacToe();
+
+// Snake Game
+void playSnakeGame();
+
+// ============================================================
+// FUNCTION OVERLOADING EXAMPLES
+// ============================================================
+
+void printLine()
+{
+    cout << "\n--------------------------------------------------\n";
+}
+
+void printLine(char symbol)
+{
+    cout << "\n";
+
+    for(int i = 0; i < 50; i++)
+    {
+        cout << symbol;
+    }
+
+    cout << "\n";
+}
+
+// ============================================================
+// STATIC VARIABLE EXAMPLE
+// ============================================================
+
+int getProgramRunCount()
+{
+    static int count = 0;
+    count++;
+
+    return count;
+}
+
+// ============================================================
+// DATE AND TIME
+// ============================================================
+
+void showDateTime()
+{
+    time_t now = time(0);
+
+    char* dt = ctime(&now);
+
+    cout << "Current Date & Time : " << dt << endl;
+}
+
+// ============================================================
+// LOADING ANIMATION
+// ============================================================
+
+void loadingAnimation()
+{
+    cout << "\nLoading Project";
+
+    for(int i = 0; i < 5; i++)
+    {
+        cout << ".";
+        Sleep(350);
+    }
+
+    cout << "\n";
+}
+
+// ============================================================
+// WELCOME SCREEN
+// ============================================================
+
+void welcomeScreen()
+{
+    system("cls");
+
+    printLine('=');
+
+    cout << "\n";
+    cout << "          MINI GAME PROJECT\n";
+    cout << "      Tic Tac Toe and Snake Game\n";
+
+    printLine('=');
+
+    showDateTime();
+
+    cout << "\nDeveloped Using Core C++ Concepts\n";
+
+    cout << "\nProgram Run Count : "
+         << getProgramRunCount() << endl;
+
+    loadingAnimation();
+}
+
+// ============================================================
+// HISTORY MANAGEMENT
+// ============================================================
+
+void addHistory(string game, string result)
+{
+    MatchRecord temp;
+
+    temp.gameName = game;
+    temp.result = result;
+
+    historyList.push_back(temp);
+}
+
+// ============================================================
+// FILE HANDLING
+// ============================================================
+
+void saveStatistics()
+{
+    try
+    {
+        ofstream fout("statistics.txt");
+
+        if(!fout)
+        {
+            throw "Unable to save statistics!";
+        }
+
+        fout << statsData.ticTacToeGames << endl;
+        fout << statsData.ticTacToeWins << endl;
+        fout << statsData.ticTacToeDraws << endl;
+
+        fout << statsData.snakeGames << endl;
+        fout << statsData.highestSnakeScore << endl;
+        fout << statsData.totalFoodCollected << endl;
+
+        fout << statsData.replayCount << endl;
+
+        fout.close();
+    }
+    catch(...)
+    {
+        cout << "\nError while saving statistics.\n";
+    }
+}
+
+void loadStatistics()
+{
+    ifstream fin("statistics.txt");
+
+    if(!fin)
+    {
+        return;
+    }
+
+    fin >> statsData.ticTacToeGames;
+    fin >> statsData.ticTacToeWins;
+    fin >> statsData.ticTacToeDraws;
+
+    fin >> statsData.snakeGames;
+    fin >> statsData.highestSnakeScore;
+    fin >> statsData.totalFoodCollected;
+
+    fin >> statsData.replayCount;
+
+    fin.close();
+}
+
+// ============================================================
+// DISPLAY STATISTICS
+// ============================================================
+
+void displayStatistics()
+{
+    printLine();
+
+    cout << "\nSTATISTICS\n";
+
+    printLine();
+
+    cout << "\nTIC TAC TOE\n";
+
+    cout << "Games Played : "
+         << statsData.ticTacToeGames << endl;
+
+    cout << "Wins         : "
+         << statsData.ticTacToeWins << endl;
+
+    cout << "Draws        : "
+         << statsData.ticTacToeDraws << endl;
+
+    cout << "\nSNAKE GAME\n";
+
+    cout << "Games Played     : "
+         << statsData.snakeGames << endl;
+
+    cout << "Highest Score    : "
+         << statsData.highestSnakeScore << endl;
+
+    cout << "Food Collected   : "
+         << statsData.totalFoodCollected << endl;
+
+    cout << "Replay Count     : "
+         << statsData.replayCount << endl;
+
+    printLine();
+
+    if(historyList.size() > 0)
+    {
+        cout << "\nMATCH HISTORY\n";
+
+        printLine();
+
+        for(size_t i = 0; i < historyList.size(); i++)
+        {
+            cout << i + 1 << ". "
+                 << historyList[i].gameName
+                 << " -> "
+                 << historyList[i].result
+                 << endl;
+        }
+    }
+    else
+    {
+        cout << "\nNo Match History Available.\n";
+    }
+
+    printLine();
+
+    system("pause");
+}
+
+// ============================================================
+// RESET STATISTICS
+// ============================================================
+
+void resetStatistics()
+{
+    char choice;
+
+    cout << "\nAre you sure you want to reset all records? (Y/N): ";
+    cin >> choice;
+
+    if(choice == 'Y' || choice == 'y')
+    {
+        statsData = Statistics();
+
+        historyList.clear();
+
+        saveStatistics();
+
+        cout << "\nStatistics Reset Successfully.\n";
+    }
+    else
+    {
+        cout << "\nReset Cancelled.\n";
+    }
+
+    system("pause");
+}
+
+// ============================================================
+// INSTRUCTIONS
+// ============================================================
+
+void instructions()
+{
+    system("cls");
+
+    printLine('=');
+
+    cout << "\nINSTRUCTIONS\n";
+
+    printLine('=');
+
+    cout << "\nTIC TAC TOE\n";
+    cout << "1. Two Players (X and O)\n";
+    cout << "2. Enter position from 1 to 9\n";
+    cout << "3. First player to make a row,\n";
+    cout << "   column or diagonal wins.\n";
+
+    cout << "\nSNAKE GAME\n";
+    cout << "1. Use W A S D Keys\n";
+    cout << "2. Eat food to grow\n";
+    cout << "3. Avoid walls and self collision\n";
+    cout << "4. Higher difficulty gives challenge\n";
+
+    printLine();
+
+    system("pause");
+}
+
+// ============================================================
+// CREDITS
+// ============================================================
+
+void credits()
+{
+    printLine('=');
+
+    cout << "\nPROJECT CREDITS\n";
+
+    printLine('=');
+
+    cout << "\nProject : Mini Game Project\n";
+    cout << "Games   : Tic Tac Toe & Snake Game\n";
+    cout << "Language: C++\n";
+    cout << "Concepts: OOP, Arrays, Vectors,\n";
+    cout << "          Structures, Files,\n";
+    cout << "          Exception Handling,\n";
+    cout << "          Dynamic Memory etc.\n";
+
+    printLine();
+}
+
+class TicTacToe
+{
+private:
+    char board[3][3];
+    int totalMoves;
+
+public:
+
+    TicTacToe()
+    {
+        resetBoard();
+    }
+
+    void resetBoard()
+    {
+        char value = '1';
+
+        totalMoves = 0;
+
+        for(int i = 0; i < 3; i++)
+        {
+            for(int j = 0; j < 3; j++)
+            {
+                board[i][j] = value++;
+            }
+        }
+    }
+
+    void displayBoard()
+    {
+        cout << "\n";
+
+        cout << "     |     |     \n";
+        cout << "  " << board[0][0]
+             << "  |  " << board[0][1]
+             << "  |  " << board[0][2] << "\n";
+
+        cout << "_____|_____|_____\n";
+
+        cout << "     |     |     \n";
+        cout << "  " << board[1][0]
+             << "  |  " << board[1][1]
+             << "  |  " << board[1][2] << "\n";
+
+        cout << "_____|_____|_____\n";
+
+        cout << "     |     |     \n";
+        cout << "  " << board[2][0]
+             << "  |  " << board[2][1]
+             << "  |  " << board[2][2] << "\n";
+
+        cout << "     |     |     \n";
+    }
+
+    bool placeMove(int position, char player)
+    {
+        if(position < 1 || position > 9)
+        {
+            return false;
+        }
+
+        int row = (position - 1) / 3;
+        int col = (position - 1) % 3;
+
+        if(board[row][col] == 'X' ||
+           board[row][col] == 'O')
+        {
+            return false;
+        }
+
+        board[row][col] = player;
+        totalMoves++;
+
+        return true;
+    }
+
+    bool checkRowWin(char player)
+    {
+        for(int i = 0; i < 3; i++)
+        {
+            if(board[i][0] == player &&
+               board[i][1] == player &&
+               board[i][2] == player)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    bool checkColumnWin(char player)
+    {
+        for(int i = 0; i < 3; i++)
+        {
+            if(board[0][i] == player &&
+               board[1][i] == player &&
+               board[2][i] == player)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    bool checkDiagonalWin(char player)
+    {
+        if(board[0][0] == player &&
+           board[1][1] == player &&
+           board[2][2] == player)
+        {
+            return true;
+        }
+
+        if(board[0][2] == player &&
+           board[1][1] == player &&
+           board[2][0] == player)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    bool hasWon(char player)
+    {
+        if(checkRowWin(player))
+        {
+            return true;
+        }
+
+        if(checkColumnWin(player))
+        {
+            return true;
+        }
+
+        if(checkDiagonalWin(player))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    bool isDraw()
+    {
+        return totalMoves == 9;
+    }
+
+    int getMoves()
+    {
+        return totalMoves;
+    }
+};
+
+// ============================================================
+// SCORE BOARD
+// ============================================================
+
+class TicTacToeScoreBoard
+{
+private:
+    int playerXWins;
+    int playerOWins;
+    int draws;
+
+public:
+
+    TicTacToeScoreBoard()
+    {
+        playerXWins = 0;
+        playerOWins = 0;
+        draws = 0;
+    }
+
+    void addXWin()
+    {
+        playerXWins++;
+    }
+
+    void addOWin()
+    {
+        playerOWins++;
+    }
+
+    void addDraw()
+    {
+        draws++;
+    }
+
+    void display()
+    {
+        printLine();
+
+        cout << "\nTIC TAC TOE SCORE BOARD\n";
+
+        printLine();
+
+        cout << "\nPlayer X Wins : "
+             << playerXWins;
+
+        cout << "\nPlayer O Wins : "
+             << playerOWins;
+
+        cout << "\nDraw Matches  : "
+             << draws;
+
+        cout << "\n";
+
+        printLine();
+    }
+};
+
+// ============================================================
+// GLOBAL SCOREBOARD OBJECT
+// ============================================================
+
+TicTacToeScoreBoard tttScore;
+
+// ============================================================
+// PLAYER INPUT FUNCTION
+// ============================================================
+
+int getPlayerMove(char currentPlayer)
+{
+    int position;
+
+    while(true)
+    {
+        cout << "\nPlayer "
+             << currentPlayer
+             << " Enter Position (1-9): ";
+
+        cin >> position;
+
+        if(cin.fail())
+        {
+            cin.clear();
+            cin.ignore(1000, '\n');
+
+            cout << "\nInvalid Input!\n";
+            continue;
+        }
+
+        if(position >= 1 && position <= 9)
+        {
+            return position;
+        }
+
+        cout << "\nPosition must be between 1 and 9.\n";
+    }
+}
+
+// ============================================================
+// REPLAY FUNCTION
+// ============================================================
+
+bool askReplay()
+{
+    char choice;
+
+    cout << "\nPlay Again? (Y/N): ";
+    cin >> choice;
+
+    if(choice == 'Y' || choice == 'y')
+    {
+        statsData.replayCount++;
+        return true;
+    }
+
+    return false;
+}
+
+// ============================================================
+// MAIN TIC TAC TOE GAME FUNCTION
+// ============================================================
+
+void playTicTacToe()
+{
+    bool playAgain = true;
+
+    while(playAgain)
+    {
+        system("cls");
+
+        TicTacToe game;
+
+        char currentPlayer = 'X';
+
+        bool gameFinished = false;
+
+        statsData.ticTacToeGames++;
+
+        while(!gameFinished)
+        {
+            system("cls");
+
+            printLine('=');
+
+            cout << "\nTIC TAC TOE\n";
+
+            printLine('=');
+
+            game.displayBoard();
+
+            cout << "\nTotal Moves : "
+                 << game.getMoves();
+
+            cout << "\nCurrent Turn : Player "
+                 << currentPlayer << "\n";
+
+            int position = getPlayerMove(currentPlayer);
+
+            if(!game.placeMove(position, currentPlayer))
+            {
+                cout << "\nPosition Already Occupied!\n";
+                Sleep(1200);
+                continue;
+            }
+
+            if(game.hasWon(currentPlayer))
+            {
+                system("cls");
+
+                printLine('=');
+
+                cout << "\nMATCH RESULT\n";
+
+                printLine('=');
+
+                game.displayBoard();
+
+                cout << "\nPlayer "
+                     << currentPlayer
+                     << " Wins!\n";
+
+                statsData.ticTacToeWins++;
+
+                if(currentPlayer == 'X')
+                {
+                    tttScore.addXWin();
+                }
+                else
+                {
+                    tttScore.addOWin();
+                }
+
+                string result =
+                    string("Winner : Player ")
+                    + currentPlayer;
+
+                addHistory("Tic Tac Toe", result);
+
+                gameFinished = true;
+            }
+            else if(game.isDraw())
+            {
+                system("cls");
+
+                printLine('=');
+
+                cout << "\nMATCH RESULT\n";
+
+                printLine('=');
+
+                game.displayBoard();
+
+                cout << "\nMatch Draw!\n";
+
+                statsData.ticTacToeDraws++;
+
+                tttScore.addDraw();
+
+                addHistory(
+                    "Tic Tac Toe",
+                    "Draw Match"
+                );
+
+                gameFinished = true;
+            }
+            else
+            {
+                if(currentPlayer == 'X')
+                {
+                    currentPlayer = 'O';
+                }
+                else
+                {
+                    currentPlayer = 'X';
+                }
+            }
+        }
+
+        saveStatistics();
+
+        tttScore.display();
+
+        playAgain = askReplay();
+    }
+}
+
+// ============================================================
+// OPTIONAL HISTORY DISPLAY FUNCTION
+// ============================================================
+
+void displayTicTacToeHistory()
+{
+    printLine();
+
+    cout << "\nTIC TAC TOE HISTORY\n";
+
+    printLine();
+
+    bool found = false;
+
+    for(size_t i = 0; i < historyList.size(); i++)
+    {
+        if(historyList[i].gameName ==
+           "Tic Tac Toe")
+        {
+            found = true;
+
+            cout << i + 1
+                 << ". "
+                 << historyList[i].result
+                 << endl;
+        }
+    }
+
+    if(!found)
+    {
+        cout << "\nNo Tic Tac Toe Matches Found.\n";
+    }
+
+    printLine();
+}
+
+class SnakeGame
+{
+private:
+
+    bool gameOver;
+
+    const int width = 20;
+    const int height = 20;
+
+    int headX;
+    int headY;
+
+    int foodX;
+    int foodY;
+
+    int score;
+    int foodsEaten;
+
+    Direction dir;
+
+    int snakeLength;
+
+    int *tailX;
+    int *tailY;
+
+public:
+
+    SnakeGame()
+    {
+        tailX = new int[400];
+        tailY = new int[400];
+
+        initialize();
+    }
+
+    ~SnakeGame()
+    {
+        delete[] tailX;
+        delete[] tailY;
+    }
+
+    void initialize()
+    {
+        gameOver = false;
+
+        dir = STOP;
+
+        headX = width / 2;
+        headY = height / 2;
+
+        foodX = rand() % width;
+        foodY = rand() % height;
+
+        score = 0;
+        foodsEaten = 0;
+
+        snakeLength = 0;
+    }
+
+    bool isGameOver()
+    {
+        return gameOver;
+    }
+
+    int getScore()
+    {
+        return score;
+    }
+
+    int getLength()
+    {
+        return snakeLength + 1;
+    }
+
+    int getFoods()
+    {
+        return foodsEaten;
+    }
+
+    // ========================================================
+    // DRAW BOARD
+    // ========================================================
+
+    void draw()
+    {
+        system("cls");
+
+        printLine('=');
+
+        cout << "\nSNAKE GAME\n";
+
+        printLine('=');
+
+        cout << "\nScore : "
+             << score;
+
+        cout << "\nSnake Length : "
+             << snakeLength + 1;
+
+        cout << "\nFood Collected : "
+             << foodsEaten;
+
+        cout << "\n";
+
+        // Top Wall
+
+        for(int i = 0; i < width + 2; i++)
+        {
+            cout << "#";
+        }
+
+        cout << endl;
+
+        for(int y = 0; y < height; y++)
+        {
+            for(int x = 0; x < width; x++)
+            {
+                if(x == 0)
+                {
+                    cout << "#";
+                }
+
+                if(x == headX &&
+                   y == headY)
+                {
+                    cout << "O";
+                }
+                else if(x == foodX &&
+                        y == foodY)
+                {
+                    cout << "*";
+                }
+                else
+                {
+                    bool printed = false;
+
+                    for(int k = 0;
+                        k < snakeLength;
+                        k++)
+                    {
+                        if(tailX[k] == x &&
+                           tailY[k] == y)
+                        {
+                            cout << "o";
+                            printed = true;
+                        }
+                    }
+
+                    if(!printed)
+                    {
+                        cout << " ";
+                    }
+                }
+
+                if(x == width - 1)
+                {
+                    cout << "#";
+                }
+            }
+
+            cout << endl;
+        }
+
+        // Bottom Wall
+
+        for(int i = 0; i < width + 2; i++)
+        {
+            cout << "#";
+        }
+
+        cout << endl;
+
+        cout << "\nControls : W A S D\n";
+    }
+
+    // ========================================================
+    // INPUT
+    // ========================================================
+
+    void input()
+    {
+        if(_kbhit())
+        {
+            switch(_getch())
+            {
+                case 'a':
+                case 'A':
+
+                    if(dir != RIGHT)
+                    {
+                        dir = LEFT;
+                    }
+
+                    break;
+
+                case 'd':
+                case 'D':
+
+                    if(dir != LEFT)
+                    {
+                        dir = RIGHT;
+                    }
+
+                    break;
+
+                case 'w':
+                case 'W':
+
+                    if(dir != DOWN)
+                    {
+                        dir = UP;
+                    }
+
+                    break;
+
+                case 's':
+                case 'S':
+
+                    if(dir != UP)
+                    {
+                        dir = DOWN;
+                    }
+
+                    break;
+
+                case 'x':
+                case 'X':
+
+                    gameOver = true;
+                    break;
+            }
+        }
+    }
+
+    // ========================================================
+    // LOGIC
+    // ========================================================
+
+    void logic()
+    {
+        int previousX = tailX[0];
+        int previousY = tailY[0];
+
+        int tempX;
+        int tempY;
+
+        tailX[0] = headX;
+        tailY[0] = headY;
+
+        for(int i = 1;
+            i < snakeLength;
+            i++)
+        {
+            tempX = tailX[i];
+            tempY = tailY[i];
+
+            tailX[i] = previousX;
+            tailY[i] = previousY;
+
+            previousX = tempX;
+            previousY = tempY;
+        }
+
+        switch(dir)
+        {
+            case LEFT:
+                headX--;
+                break;
+
+            case RIGHT:
+                headX++;
+                break;
+
+            case UP:
+                headY--;
+                break;
+
+            case DOWN:
+                headY++;
+                break;
+
+            default:
+                break;
+        }
+
+        // Wall Collision
+
+        if(headX < 0 ||
+           headX >= width ||
+           headY < 0 ||
+           headY >= height)
+        {
+            gameOver = true;
+        }
+
+        // Self Collision
+
+        for(int i = 0;
+            i < snakeLength;
+            i++)
+        {
+            if(tailX[i] == headX &&
+               tailY[i] == headY)
+            {
+                gameOver = true;
+            }
+        }
+
+        // Food Collision
+
+        if(headX == foodX &&
+           headY == foodY)
+        {
+            score += 10;
+
+            foodsEaten++;
+
+            snakeLength++;
+
+            foodX = rand() % width;
+            foodY = rand() % height;
+
+            statsData.totalFoodCollected++;
+
+            if(score >
+               statsData.highestSnakeScore)
+            {
+                statsData.highestSnakeScore =
+                    score;
+            }
+        }
+    }
+};
+
+// ============================================================
+// DIFFICULTY
+// ============================================================
+
+int getDifficultySpeed()
+{
+    int choice;
+
+    cout << "\nSelect Difficulty\n";
+
+    cout << "\n1. Easy";
+    cout << "\n2. Medium";
+    cout << "\n3. Hard";
+
+    cout << "\n\nChoice : ";
+
+    cin >> choice;
+
+    switch(choice)
+    {
+        case EASY:
+            return 140;
+
+        case MEDIUM:
+            return 90;
+
+        case HARD:
+            return 50;
+
+        default:
+            return 140;
+    }
+}
+
+// ============================================================
+// GAME OVER SCREEN
+// ============================================================
+
+void showSnakeResult(
+    int score,
+    int length,
+    int foods)
+{
+    printLine('=');
+
+    cout << "\nGAME OVER\n";
+
+    printLine('=');
+
+    cout << "\nFinal Score : "
+         << score;
+
+    cout << "\nSnake Length : "
+         << length;
+
+    cout << "\nFoods Collected : "
+         << foods;
+
+    cout << "\n";
+
+    printLine();
+}
+
+// ============================================================
+// HISTORY DISPLAY
+// ============================================================
+
+void displaySnakeHistory()
+{
+    printLine();
+
+    cout << "\nSNAKE GAME HISTORY\n";
+
+    printLine();
+
+    bool found = false;
+
+    for(size_t i = 0;
+        i < historyList.size();
+        i++)
+    {
+        if(historyList[i].gameName
+           == "Snake Game")
+        {
+            found = true;
+
+            cout << i + 1
+                 << ". "
+                 << historyList[i].result
+                 << endl;
+        }
+    }
+
+    if(!found)
+    {
+        cout << "\nNo Snake Records Found.\n";
+    }
+
+    printLine();
+}
+
+// ============================================================
+// MAIN SNAKE FUNCTION
+// ============================================================
+
+void playSnakeGame()
+{
+    bool replay = true;
+
+    while(replay)
+    {
+        statsData.snakeGames++;
+
+        SnakeGame game;
+
+        int speed =
+            getDifficultySpeed();
+
+        while(!game.isGameOver())
+        {
+            game.draw();
+
+            game.input();
+
+            game.logic();
+
+            Sleep(speed);
+        }
+
+        showSnakeResult(
+            game.getScore(),
+            game.getLength(),
+            game.getFoods()
+        );
+
+        string result =
+            "Score = "
+            + to_string(game.getScore());
+
+        addHistory(
+            "Snake Game",
+            result
+        );
+
+        saveStatistics();
+
+        replay = askReplay();
+    }
+}
+
+
+void updateReplayCounter(int &counter)
+{
+    counter++;
+}
+
+// ============================================================
+// DYNAMIC MEMORY DEMO
+// ============================================================
+
+void dynamicMemoryDemo()
+{
+    int *sample = new int;
+
+    *sample = 100;
+
+    delete sample;
+}
+
+// ============================================================
+// EXIT CONFIRMATION
+// ============================================================
+
+bool confirmExit()
+{
+    char choice;
+
+    cout << "\nAre you sure you want to exit? (Y/N): ";
+    cin >> choice;
+
+    if(choice == 'Y' || choice == 'y')
+    {
+        return true;
+    }
+
+    return false;
+}
+
+// ============================================================
+// MENU DISPLAY
+// ============================================================
+
+void showMenu()
+{
+    printLine('=');
+
+    cout << "\nMINI GAME PROJECT\n";
+
+    printLine('=');
+
+    cout << "\n1. Play Tic Tac Toe";
+    cout << "\n2. Play Snake Game";
+    cout << "\n3. View Statistics";
+    cout << "\n4. Instructions";
+    cout << "\n5. Reset Statistics";
+    cout << "\n6. Credits";
+    cout << "\n7. Exit";
+
+    cout << "\n\nEnter Choice : ";
+}
+
+// ============================================================
+// MENU HANDLER
+// ============================================================
+
+void handleMenuChoice(int choice)
+{
+    switch(choice)
+    {
+        case 1:
+
+            playTicTacToe();
+            break;
+
+        case 2:
+
+            playSnakeGame();
+            break;
+
+        case 3:
+
+            displayStatistics();
+            break;
+
+        case 4:
+
+            instructions();
+            break;
+
+        case 5:
+
+            resetStatistics();
+            break;
+
+        case 6:
+
+            credits();
+            system("pause");
+            break;
+
+        default:
+
+            cout << "\nInvalid Choice.\n";
+            system("pause");
+    }
+}
+
+// ============================================================
+// EXTRA FILE CHECK
+// ============================================================
+
+void verifyStatisticsFile()
+{
+    try
+    {
+        ifstream file("statistics.txt");
+
+        if(!file)
+        {
+            throw runtime_error(
+                "Statistics file not found."
+            );
+        }
+
+        file.close();
+    }
+    catch(...)
+    {
+        cout << "\nStatistics file will be created automatically.\n";
+    }
+}
+
+// ============================================================
+// STARTUP MESSAGE
+// ============================================================
+
+void startupMessage()
+{
+    system("cls");
+
+    printLine('=');
+
+    cout << "\nWELCOME TO MINI GAME PROJECT\n";
+
+    printLine('=');
+
+    cout << "\nGames Included :";
+    cout << "\n1. Tic Tac Toe";
+    cout << "\n2. Snake Game";
+
+    cout << "\n\nFeatures :";
+    cout << "\n- File Handling";
+    cout << "\n- OOP Concepts";
+    cout << "\n- Dynamic Memory";
+    cout << "\n- Structures";
+    cout << "\n- Vectors";
+    cout << "\n- Exception Handling";
+    cout << "\n- Statistics Tracking";
+    cout << "\n- Match History";
+
+    cout << "\n";
+
+    printLine();
+
+    system("pause");
+}
+
+// ============================================================
+// MAIN FUNCTION
+// ============================================================
+
+int main()
+{
+    srand((unsigned)time(0));
+
+    loadStatistics();
+
+    verifyStatisticsFile();
+
+    dynamicMemoryDemo();
+
+    welcomeScreen();
+
+    startupMessage();
+
+    bool running = true;
+
+    while(running)
+    {
+        system("cls");
+
+        showMenu();
+
+        int choice;
+
+        cin >> choice;
+
+        // Exception Handling
+
+        if(cin.fail())
+        {
+            cin.clear();
+
+            cin.ignore(
+                1000,
+                '\n'
+            );
+
+            cout << "\nInvalid Input.\n";
+
+            system("pause");
+
+            continue;
+        }
+
+        try
+        {
+            if(choice >= 1 &&
+               choice <= 6)
+            {
+                handleMenuChoice(choice);
+            }
+            else if(choice == 7)
+            {
+                if(confirmExit())
+                {
+                    running = false;
+                }
+            }
+            else
+            {
+                throw choice;
+            }
+        }
+        catch(...)
+        {
+            cout << "\nPlease Enter Valid Menu Choice.\n";
+
+            system("pause");
+        }
+
+        saveStatistics();
+    }
+
+    updateReplayCounter(
+        statsData.replayCount
+    );
+
+    saveStatistics();
+
+    printLine('=');
+
+    cout << "\nTHANK YOU FOR PLAYING\n";
+
+    cout << "\nMini Game Project Closed Successfully.\n";
+
+    printLine('=');
+
+    return 0;
+}
+
